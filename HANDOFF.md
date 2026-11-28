@@ -13,7 +13,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 |---|---|
 | App name | AdSprout |
 | Package (applicationId) | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 10) |
+| Version | 1.0 (build 12) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -43,12 +43,12 @@ Navigation between screens is implemented in the Java sources (explicit `Intent`
 
 ```
 studio.json  (349 bytes)
-app/src/main/AndroidManifest.xml  (1820 bytes)
+app/src/main/AndroidManifest.xml  (1730 bytes)
 app/src/main/assets/hebrew_hosts.txt  (3001 bytes)
 app/src/main/assets/hosts.txt  (2497841 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12552 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12495 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (14877 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (1263 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (2157 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (4526 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Dialogs.java  (1938 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/EdgeToEdge.java  (1340 bytes)
@@ -71,7 +71,7 @@ app/src/main/res/color/kit_on_segment.xml  (508 bytes)
 app/src/main/res/color/kit_on_tonal.xml  (432 bytes)
 app/src/main/res/drawable/ic_launcher_background.xml  (299 bytes)
 app/src/main/res/drawable/ic_launcher_foreground.xml  (434 bytes)
-app/src/main/res/drawable/ic_shield.xml  (380 bytes)
+app/src/main/res/drawable/ic_shield.xml  (444 bytes)
 app/src/main/res/drawable/ic_shield_off.xml  (293 bytes)
 app/src/main/res/drawable/kit_badge.xml  (375 bytes)
 app/src/main/res/drawable/kit_btn_error.xml  (718 bytes)
@@ -232,6 +232,18 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-28 13:29:18 | launched | {"text":""} |
 | 2026-11-28 13:29:27 | installed | {"text":"build 10 · com.touchless.studio.newappa2613e"} |
 | 2026-11-28 13:29:27 | launched | {"text":""} |
+| 2026-11-28 13:32:50 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/QuickTile.java","bytes":2157} |
+| 2026-11-28 13:32:50 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/DnsVpn.java","bytes":12495} |
+| 2026-11-28 13:32:50 | edit | {"path":"app\/src\/main\/AndroidManifest.xml","bytes":1730} |
+| 2026-11-28 13:32:54 | build_ok | {"version_code":11,"sha256":"0ee3a1a7d4360f5bc2a2e1d006bd9c12c1e0f70a92e1e70c198ac814c6a919c7","bytes":726424,"millis":506,"steps":{"resources":48,"compile":144,"dex":178,"package":123,"sign":13}} |
+| 2026-11-28 13:33:02 | installed | {"text":"build 11 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:33:02 | launched | {"text":""} |
+| 2026-11-28 13:33:09 | installed | {"text":"build 11 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:33:09 | launched | {"text":""} |
+| 2026-11-28 13:34:24 | edit | {"path":"app\/src\/main\/res\/drawable\/ic_shield.xml","bytes":444} |
+| 2026-11-28 13:34:26 | build_ok | {"version_code":12,"sha256":"6ceccee5951b7c11b5905ae23b63b1a1508a5d748ca1d2f7608edf8cd5f2a90a","bytes":726424,"millis":464,"steps":{"resources":30,"compile":132,"dex":169,"package":121,"sign":11}} |
+| 2026-11-28 13:34:33 | installed | {"text":"build 12 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:34:33 | launched | {"text":""} |
 
 ## 11. Known bugs and limitations
 

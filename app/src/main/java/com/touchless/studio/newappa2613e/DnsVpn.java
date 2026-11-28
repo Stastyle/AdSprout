@@ -21,7 +21,7 @@ public class DnsVpn extends VpnService {
  Notification.Builder b=new Notification.Builder(c,on?"sprout":"sprout_paused").setSmallIcon(on?R.drawable.ic_shield:R.drawable.ic_shield_off).setContentTitle(on?"AdSprout · protection on":"AdSprout · protection paused").setContentText(on?blocks.get()+" blocked · DNS filtering on":"Tap resume to turn blocking on").setContentIntent(open).setOnlyAlertOnce(true).setOngoing(on).setVisibility(Notification.VISIBILITY_PRIVATE);
  if(on)b.addAction(new Notification.Action.Builder(null,"Pause",pi(c,STOP)).build());else if(VpnService.prepare(c)==null)b.addAction(new Notification.Action.Builder(null,"Resume",pi(c,START)).build());else b.addAction(new Notification.Action.Builder(null,"Open",open).build());return b.build();}
  static void paused(Context c){try{NotificationManager m=c.getSystemService(NotificationManager.class);m.cancel(NOTIFY);m.notify(PAUSED_NOTIFY,notification(c,false));}catch(Exception ignored){}}
- static void tile(Context c){TileService.requestListeningState(c,new ComponentName(c,QuickTile.class));}
+ static void tile(Context c){QuickTile.sync();}
  @Override public int onStartCommand(Intent i,int flags,int startId){String action=i==null?START:i.getAction();if(STOP.equals(action)){shutdown();stopForeground(STOP_FOREGROUND_REMOVE);paused(this);stopSelf();return START_NOT_STICKY;}
  if(active||starting)return START_NOT_STICKY;error="";starting=true;closed=false;
  try{getSystemService(NotificationManager.class).cancel(PAUSED_NOTIFY);if(Build.VERSION.SDK_INT>=34)startForeground(NOTIFY,notification(this,true),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);else startForeground(NOTIFY,notification(this,true));
