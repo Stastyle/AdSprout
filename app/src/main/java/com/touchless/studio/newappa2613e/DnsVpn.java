@@ -4,7 +4,14 @@ public class DnsVpn extends VpnService {
  static final String START="sprout.START",STOP="sprout.STOP"; static final int NOTIFY=61;
  static volatile boolean active=false,starting=false;static volatile String error="";
  static final AtomicLong queries=new AtomicLong(),blocks=new AtomicLong(),failures=new AtomicLong();
- static volatile String last="No blocked requests yet";static volatile long lastNotify=0;
+ static volatile String last="No blocked requests yet";
+ static volatile long captureUntil=0;
+ static final ArrayDeque<String> diagnostic=new ArrayDeque<>();
+ static synchronized void startCapture(){diagnostic.clear();captureUntil=SystemClock.elapsedRealtime()+120000;}
+ static synchronized void stopCapture(){captureUntil=0;}
+ static synchronized boolean capturing(){return captureUntil>SystemClock.elapsedRealtime();}
+ static synchronized void trace(String domain,int type,String result){if(!capturing())return;if(diagnostic.size()>=500)diagnostic.removeFirst();diagnostic.addLast(result+"  "+domain+"  [type "+type+"]");}
+ static synchronized String diagnosticText(){return android.text.TextUtils.join("\n",diagnostic);}static volatile long lastNotify=0;
  private ParcelFileDescriptor tun;private ExecutorService workers;private Thread reader;private volatile boolean closed=false; private final Object writeLock=new Object();
  static void begin(Context c){if(VpnService.prepare(c)!=null)return;c.startForegroundService(new Intent(c,DnsVpn.class).setAction(START));}
  static void halt(Context c){c.startService(new Intent(c,DnsVpn.class).setAction(STOP));}
@@ -40,8 +47,34 @@ public class DnsVpn extends VpnService {
    // Short TTL to allow immediate changes to rules.
    r[a+9]=2;put(r,a+10,size);return r;
  }
- private void handle(byte[] p,int ih,FileOutputStream out){if(closed)return;byte[] d=Arrays.copyOfRange(p,ih+8,p.length);String domain=question(d);if(domain==null)return;queries.incrementAndGet();byte[] r;
- if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;r=blockedReply(d,!Rules.prefs(this).getBoolean("nxdomain",false));}else{try{r=resolve(d);}catch(Exception e){failures.incrementAndGet();r=negative(d,2);}}if(r==null||closed)return;
+ // Parse DNS names including compression, with bounds and loop protection.
+ static String readName(byte[] b,int[] cursor){
+  int pos=cursor[0],end=-1,hops=0;StringBuilder s=new StringBuilder();
+  while(pos<b.length&&pos>=0&&hops++<128){int n=b[pos++]&255;
+   if(n==0){cursor[0]=end<0?pos:end;return s.toString().toLowerCase(Locale.ROOT);}
+   if((n&192)==192){if(pos>=b.length)return null;int target=((n&63)<<8)|(b[pos++]&255);if(end<0)end=pos;if(target>=b.length)return null;pos=target;continue;}
+   if(n>63||pos+n>b.length||s.length()+n+1>254)return null;
+   if(s.length()>0)s.append('.');for(int k=0;k<n;k++){int ch=b[pos++]&255;if(ch<33||ch>126)return null;s.append((char)ch);}
+  }return null;
+ }
+ interface DomainTest {boolean blocked(String domain);}
+ static String blockedAlias(byte[] response,String original,DomainTest test){
+  if(response.length<12||u16(response,4)!=1||(response[3]&15)!=0)return null;
+  int[] pos={12};String question=readName(response,pos);
+  if(!original.equals(question)||pos[0]+4>response.length)return null;pos[0]+=4;
+  Map<String,List<String>> chain=new HashMap<>();
+  int count=u16(response,6);if(count>512)return null;
+  for(int n=0;n<count;n++){String owner=readName(response,pos);int a=pos[0];if(owner==null||a+10>response.length)return null;
+   int type=u16(response,a),klass=u16(response,a+2),len=u16(response,a+8),start=a+10,stop=start+len;if(stop>response.length)return null;
+   if(type==5&&klass==1&&len>0){int[] targetPos={start};String target=readName(response,targetPos);if(target!=null&&!target.isEmpty()&&targetPos[0]==stop){List<String> targets=chain.get(owner);if(targets==null){targets=new ArrayList<>();chain.put(owner,targets);}targets.add(target);}}
+   pos[0]=stop;
+  }
+  Set<String> visited=new HashSet<>();ArrayDeque<String> pending=new ArrayDeque<>();pending.add(original);visited.add(original);
+  while(!pending.isEmpty()&&visited.size()<=512){List<String> targets=chain.get(pending.remove());if(targets==null)continue;for(String t:targets){if(test.blocked(t))return t;if(visited.add(t))pending.add(t);}}
+  return null;
+ }
+ private void handle(byte[] p,int ih,FileOutputStream out){if(closed)return;byte[] d=Arrays.copyOfRange(p,ih+8,p.length);String domain=question(d);if(domain==null)return;queries.incrementAndGet();byte[] r;String verdict="ALLOW";int qtype=0;byte[] questionOnly=negative(d,0);if(questionOnly!=null)qtype=u16(questionOnly,questionOnly.length-4);
+ if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;verdict="BLOCK";r=blockedReply(d,!Rules.prefs(this).getBoolean("nxdomain",false));}else{try{r=resolve(d);if(!Rules.match(Rules.custom(this,"allow"),domain)){String alias=blockedAlias(r,domain,target->Rules.blocked(this,target));if(alias!=null){blocks.incrementAndGet();last=domain+" → "+alias;verdict="CNAME BLOCK "+alias;r=blockedReply(d,!Rules.prefs(this).getBoolean("nxdomain",false));}}}catch(Exception e){failures.incrementAndGet();verdict="ERROR";r=negative(d,2);}}trace(domain,qtype,verdict);if(r==null||closed)return;
  if(r.length>8000){r=negative(d,0);if(r==null)return;r[2]|=2;}
  byte[] response=packet(p,ih,r);try{synchronized(writeLock){if(!closed)out.write(response);}}catch(IOException ignored){}
  long now=SystemClock.elapsedRealtime();if(now-lastNotify>3000){lastNotify=now;if(active)try{getSystemService(NotificationManager.class).notify(NOTIFY,notification(this,true));}catch(Exception ignored){}}}
