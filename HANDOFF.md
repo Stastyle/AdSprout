@@ -13,7 +13,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 |---|---|
 | App name | AdSprout |
 | Package (applicationId) | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 12) |
+| Version | 1.0 (build 13) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -46,7 +46,7 @@ studio.json  (349 bytes)
 app/src/main/AndroidManifest.xml  (1730 bytes)
 app/src/main/assets/hebrew_hosts.txt  (3001 bytes)
 app/src/main/assets/hosts.txt  (2497841 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12495 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (14394 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (14877 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (2157 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (4526 bytes)
@@ -244,6 +244,11 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-28 13:34:26 | build_ok | {"version_code":12,"sha256":"6ceccee5951b7c11b5905ae23b63b1a1508a5d748ca1d2f7608edf8cd5f2a90a","bytes":726424,"millis":464,"steps":{"resources":30,"compile":132,"dex":169,"package":121,"sign":11}} |
 | 2026-11-28 13:34:33 | installed | {"text":"build 12 · com.touchless.studio.newappa2613e"} |
 | 2026-11-28 13:34:33 | launched | {"text":""} |
+| 2026-11-28 16:43:55 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/DnsVpn.java","bytes":14394} |
+| 2026-11-28 16:43:58 | build_ok | {"version_code":13,"sha256":"6e27715940605e810f74732fc482e55818367d63898b0c1353b4fc8a20ab5462","bytes":726424,"millis":264,"steps":{"resources":24,"compile":70,"dex":107,"package":54,"sign":9}} |
+| 2026-11-28 16:44:10 | installed | {"text":"build 13 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 16:44:10 | launched | {"text":""} |
+| 2026-11-28 16:44:21 | launched | {"text":""} |
 
 ## 11. Known bugs and limitations
 

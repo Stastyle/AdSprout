@@ -35,17 +35,43 @@ public class DnsVpn extends VpnService {
  static int u16(byte[] b,int i){return ((b[i]&255)<<8)|(b[i+1]&255);}static void put(byte[] b,int i,int n){b[i]=(byte)(n>>8);b[i+1]=(byte)n;}
  static String question(byte[] d){if(d.length<17||u16(d,4)!=1||(d[2]&128)!=0)return null;StringBuilder s=new StringBuilder();int i=12;while(i<d.length){int n=d[i++]&255;if(n==0)return i+4<=d.length&&s.length()>0?s.toString().toLowerCase(Locale.ROOT):null;if(n>63||i+n>d.length)return null;if(s.length()>0)s.append('.');for(int k=0;k<n;k++)s.append((char)(d[i++]&255));}return null;}
  static byte[] negative(byte[] d,int code){int i=12;while(i<d.length){int n=d[i++]&255;if(n==0)break;if(n>63||i+n>d.length)return null;i+=n;}if(i+4>d.length)return null;byte[] r=Arrays.copyOf(d,i+4);r[2]=(byte)(0x80|(d[2]&1));r[3]=(byte)(0x80|code);put(r,6,0);put(r,8,0);put(r,10,0);return r;}
- // Match Pi-hole's default NULL mode: NOERROR + unspecified address for IN A/AAAA.
- static byte[] blockedReply(byte[] d,boolean useNull){
-   if(!useNull)return negative(d,3);
-   byte[] q=negative(d,0);if(q==null)return null;
-   int type=u16(q,q.length-4),klass=u16(q,q.length-2);
-   int size=klass==1?(type==1?4:type==28?16:0):0;
-   if(size==0)return q; // NOERROR/NODATA for other record types.
-   byte[] r=Arrays.copyOf(q,q.length+12+size);put(r,6,1);
-   int a=q.length;put(r,a,0xc00c);put(r,a+2,type);put(r,a+4,1);
-   // Short TTL to allow immediate changes to rules.
-   r[a+9]=2;put(r,a+10,size);return r;
+ // FTL-compatible synthetic responses. EDE 15 is returned to EDNS-capable clients.
+ static int writeNullRecord(byte[] r,int a,int type,int size){
+  put(r,a,0xc00c);put(r,a+2,type);put(r,a+4,1);r[a+9]=2;put(r,a+10,size);return a+12+size;
+ }
+ static byte[] blockedReply(byte[] d,boolean useNull,String reason){
+  byte[] q=negative(d,useNull?0:3);if(q==null)return null;
+  int type=u16(q,q.length-4),klass=u16(q,q.length-2);
+  boolean v4=useNull&&klass==1&&(type==1||type==255),v6=useNull&&klass==1&&(type==28||type==255);
+  byte[] r=Arrays.copyOf(q,q.length+(v4?16:0)+(v6?28:0));put(r,6,(v4?1:0)+(v6?1:0));
+  int a=q.length;if(v4)a=writeNullRecord(r,a,1,4);if(v6)writeNullRecord(r,a,28,16);
+  return withEde(d,r,reason);
+ }
+ static byte[] withEde(byte[] request,byte[] response,String reason){
+  if(response==null||request.length<12)return response;
+  byte[] q=negative(request,0);if(q==null)return response;
+  // A conventional DNS request has no answer/authority records.
+  if(u16(request,6)!=0||u16(request,8)!=0)return response;
+  int p=q.length,udp=0;int count=u16(request,10);
+  for(int i=0;i<count&&i<64;i++){int[] next={p};String owner=readName(request,next);p=next[0];if(owner==null||p+10>request.length)return response;
+   int type=u16(request,p),len=u16(request,p+8);if(p+10+len>request.length)return response;
+   if(type==41&&owner.isEmpty()){if(request[p+5]!=0)return response;udp=Math.max(512,Math.min(1232,u16(request,p+2)));break;}
+   p+=10+len;
+  }
+  if(udp==0)return response;
+  byte[] msg=reason.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+  if(response.length+17+msg.length>udp)return response;
+  int a=response.length;byte[] r=Arrays.copyOf(response,a+17+msg.length);put(r,10,1);
+  r[a]=0;put(r,a+1,41);put(r,a+3,udp);put(r,a+9,6+msg.length);
+  put(r,a+11,15);put(r,a+13,2+msg.length);put(r,a+15,15);System.arraycopy(msg,0,r,a+17,msg.length);
+  return r;
+ }
+ static int specialReply(Context c,String domain,int type){
+  if(Rules.allowed(c,domain))return -1;
+  if(domain.equals("resolver.arpa")||domain.endsWith(".resolver.arpa"))return 0;
+  if((type==1||type==28)&&(domain.equals("use-application-dns.net")||domain.equals("mask.icloud.com")||domain.equals("mask-h2.icloud.com")))return 3;
+  if(domain.startsWith("_esni.")&&Rules.blocked(c,domain.substring(6)))return 3;
+  return -1;
  }
  // Parse DNS names including compression, with bounds and loop protection.
  static String readName(byte[] b,int[] cursor){
@@ -74,7 +100,7 @@ public class DnsVpn extends VpnService {
   return null;
  }
  private void handle(byte[] p,int ih,FileOutputStream out){if(closed)return;byte[] d=Arrays.copyOfRange(p,ih+8,p.length);String domain=question(d);if(domain==null)return;queries.incrementAndGet();byte[] r;String verdict="ALLOW";int qtype=0;byte[] questionOnly=negative(d,0);if(questionOnly!=null)qtype=u16(questionOnly,questionOnly.length-4);
- if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;verdict="BLOCK";r=blockedReply(d,Rules.nullMode(this));}else{try{r=resolve(d);if(!Rules.allowed(this,domain)){String alias=blockedAlias(r,domain,target->Rules.blocked(this,target));if(alias!=null){blocks.incrementAndGet();last=domain+" → "+alias;verdict="CNAME BLOCK "+alias;r=blockedReply(d,Rules.nullMode(this));}}}catch(Exception e){failures.incrementAndGet();verdict="ERROR";r=negative(d,2);}}trace(domain,qtype,verdict);if(r==null||closed)return;
+ int special=specialReply(this,domain,qtype);if(special>=0){blocks.incrementAndGet();last=domain;verdict="SPECIAL BLOCK";r=withEde(d,negative(d,special),"special");}else if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;verdict="BLOCK";r=blockedReply(d,Rules.nullMode(this),"gravity");}else{try{r=resolve(d);if(!Rules.allowed(this,domain)){String alias=blockedAlias(r,domain,target->Rules.blocked(this,target));if(alias!=null){blocks.incrementAndGet();last=domain+" → "+alias;verdict="CNAME BLOCK "+alias;r=blockedReply(d,Rules.nullMode(this),"gravity (CNAME)");}}}catch(Exception e){failures.incrementAndGet();verdict="ERROR";r=negative(d,2);}}trace(domain,qtype,verdict);if(r==null||closed)return;
  if(r.length>8000){r=negative(d,0);if(r==null)return;r[2]|=2;}
  byte[] response=packet(p,ih,r);try{synchronized(writeLock){if(!closed)out.write(response);}}catch(IOException ignored){}
  long now=SystemClock.elapsedRealtime();if(now-lastNotify>3000){lastNotify=now;new Handler(Looper.getMainLooper()).post(()->{if(active&&!closed)try{getSystemService(NotificationManager.class).notify(NOTIFY,notification(this,true));}catch(Exception ignored){}});}}
