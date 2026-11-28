@@ -13,7 +13,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 |---|---|
 | App name | AdSprout |
 | Package (applicationId) | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 8) |
+| Version | 1.0 (build 9) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -46,10 +46,10 @@ studio.json  (348 bytes)
 app/src/main/AndroidManifest.xml  (1820 bytes)
 app/src/main/assets/hebrew_hosts.txt  (3001 bytes)
 app/src/main/assets/hosts.txt  (2497841 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12222 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (13763 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12148 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (14877 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (1150 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (3986 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (4526 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Dialogs.java  (1938 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/EdgeToEdge.java  (1340 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Fields.java  (1001 bytes)
@@ -215,6 +215,14 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-28 13:17:04 | installed | {"text":"build 8 · com.touchless.studio.newappa2613e"} |
 | 2026-11-28 13:17:04 | launched | {"text":""} |
 | 2026-11-28 13:17:12 | launched | {"text":""} |
+| 2026-11-28 13:21:05 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/Rules.java","bytes":4526} |
+| 2026-11-28 13:21:05 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/DnsVpn.java","bytes":12148} |
+| 2026-11-28 13:21:05 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/MainActivity.java","bytes":14877} |
+| 2026-11-28 13:21:08 | build_ok | {"version_code":9,"sha256":"5a9177737d66869772451c328cbca6eb2102c1b35838a3181a7362154a3deca9","bytes":726424,"millis":511,"steps":{"resources":40,"compile":148,"dex":185,"package":122,"sign":16}} |
+| 2026-11-28 13:21:16 | installed | {"text":"build 9 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:21:16 | launched | {"text":""} |
+| 2026-11-28 13:21:23 | installed | {"text":"build 9 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:21:23 | launched | {"text":""} |
 
 ## 11. Known bugs and limitations
 
