@@ -28,8 +28,20 @@ public class DnsVpn extends VpnService {
  static int u16(byte[] b,int i){return ((b[i]&255)<<8)|(b[i+1]&255);}static void put(byte[] b,int i,int n){b[i]=(byte)(n>>8);b[i+1]=(byte)n;}
  static String question(byte[] d){if(d.length<17||u16(d,4)!=1||(d[2]&128)!=0)return null;StringBuilder s=new StringBuilder();int i=12;while(i<d.length){int n=d[i++]&255;if(n==0)return i+4<=d.length&&s.length()>0?s.toString().toLowerCase(Locale.ROOT):null;if(n>63||i+n>d.length)return null;if(s.length()>0)s.append('.');for(int k=0;k<n;k++)s.append((char)(d[i++]&255));}return null;}
  static byte[] negative(byte[] d,int code){int i=12;while(i<d.length){int n=d[i++]&255;if(n==0)break;if(n>63||i+n>d.length)return null;i+=n;}if(i+4>d.length)return null;byte[] r=Arrays.copyOf(d,i+4);r[2]=(byte)(0x80|(d[2]&1));r[3]=(byte)(0x80|code);put(r,6,0);put(r,8,0);put(r,10,0);return r;}
+ // Match Pi-hole's default NULL mode: NOERROR + unspecified address for IN A/AAAA.
+ static byte[] blockedReply(byte[] d,boolean useNull){
+   if(!useNull)return negative(d,3);
+   byte[] q=negative(d,0);if(q==null)return null;
+   int type=u16(q,q.length-4),klass=u16(q,q.length-2);
+   int size=klass==1?(type==1?4:type==28?16:0):0;
+   if(size==0)return q; // NOERROR/NODATA for other record types.
+   byte[] r=Arrays.copyOf(q,q.length+12+size);put(r,6,1);
+   int a=q.length;put(r,a,0xc00c);put(r,a+2,type);put(r,a+4,1);
+   // Short TTL to allow immediate changes to rules.
+   r[a+9]=2;put(r,a+10,size);return r;
+ }
  private void handle(byte[] p,int ih,FileOutputStream out){if(closed)return;byte[] d=Arrays.copyOfRange(p,ih+8,p.length);String domain=question(d);if(domain==null)return;queries.incrementAndGet();byte[] r;
- if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;r=negative(d,3);}else{try{r=resolve(d);}catch(Exception e){failures.incrementAndGet();r=negative(d,2);}}if(r==null||closed)return;
+ if(Rules.blocked(this,domain)){blocks.incrementAndGet();last=domain;r=blockedReply(d,!Rules.prefs(this).getBoolean("nxdomain",false));}else{try{r=resolve(d);}catch(Exception e){failures.incrementAndGet();r=negative(d,2);}}if(r==null||closed)return;
  if(r.length>8000){r=negative(d,0);if(r==null)return;r[2]|=2;}
  byte[] response=packet(p,ih,r);try{synchronized(writeLock){if(!closed)out.write(response);}}catch(IOException ignored){}
  long now=SystemClock.elapsedRealtime();if(now-lastNotify>3000){lastNotify=now;if(active)try{getSystemService(NotificationManager.class).notify(NOTIFY,notification(this,true));}catch(Exception ignored){}}}
