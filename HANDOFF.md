@@ -13,7 +13,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 |---|---|
 | App name | AdSprout |
 | Package (applicationId) | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 13) |
+| Version | 1.0 (build 14) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -24,6 +24,7 @@ Components declared in `app/src/main/AndroidManifest.xml`:
 - activity `.MainActivity` — launcher entry point
 - service `.DnsVpn`
 - service `.QuickTile`
+- receiver `.UpdateResult`
 
 Navigation between screens is implemented in the Java sources (explicit `Intent`s); see section 6.
 
@@ -34,6 +35,7 @@ Navigation between screens is implemented in the Java sources (explicit `Intent`
 - `android.permission.FOREGROUND_SERVICE`
 - `android.permission.FOREGROUND_SERVICE_SPECIAL_USE`
 - `android.permission.POST_NOTIFICATIONS`
+- `android.permission.REQUEST_INSTALL_PACKAGES`
 
 ## 5. Data model and storage
 
@@ -43,13 +45,17 @@ Navigation between screens is implemented in the Java sources (explicit `Intent`
 
 ```
 studio.json  (349 bytes)
-app/src/main/AndroidManifest.xml  (1730 bytes)
+app/src/androidTest/java/com/touchless/studio/newappa2613e/ListsTest.java  (958 bytes)
+app/src/main/AndroidManifest.xml  (1874 bytes)
 app/src/main/assets/hebrew_hosts.txt  (3001 bytes)
 app/src/main/assets/hosts.txt  (2497841 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/AppUpdate.java  (5002 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (14394 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (14877 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/ExtraLists.java  (6267 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (17206 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (2157 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (4526 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (4777 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/UpdateResult.java  (722 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Dialogs.java  (1938 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/EdgeToEdge.java  (1340 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Fields.java  (1001 bytes)
@@ -249,6 +255,19 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-28 16:44:10 | installed | {"text":"build 13 · com.touchless.studio.newappa2613e"} |
 | 2026-11-28 16:44:10 | launched | {"text":""} |
 | 2026-11-28 16:44:21 | launched | {"text":""} |
+| 2026-11-28 16:58:47 | launched | {"text":""} |
+| 2026-11-28 16:59:41 | launched | {"text":""} |
+| 2026-11-28 19:27:49 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/ExtraLists.java","bytes":6267} |
+| 2026-11-28 19:27:49 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/Rules.java","bytes":4777} |
+| 2026-11-28 19:27:49 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/MainActivity.java","bytes":17110} |
+| 2026-11-28 19:28:58 | edit | {"path":"app\/src\/main\/AndroidManifest.xml","bytes":1874} |
+| 2026-11-28 19:28:58 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/AppUpdate.java","bytes":5002} |
+| 2026-11-28 19:28:58 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/UpdateResult.java","bytes":722} |
+| 2026-11-28 19:28:58 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/MainActivity.java","bytes":17206} |
+| 2026-11-28 19:28:58 | edit | {"path":"app\/src\/androidTest\/java\/com\/touchless\/studio\/newappa2613e\/ListsTest.java","bytes":958} |
+| 2026-11-28 19:29:12 | build_ok | {"version_code":14,"sha256":"91b1d8a0e1a4e3c9a0cc5f8b5010a39266d6f49a5ee3e7bf179af625e79a250b","bytes":734616,"millis":515,"steps":{"resources":57,"compile":147,"dex":212,"package":87,"sign":11}} |
+| 2026-11-28 19:29:17 | installed | {"text":"build 14 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 19:29:17 | launched | {"text":""} |
 
 ## 11. Known bugs and limitations
 
