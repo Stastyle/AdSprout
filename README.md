@@ -7,7 +7,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 | | |
 |---|---|
 | Package | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 7) |
+| Version | 1.0 (build 8) |
 
 ## Build
 

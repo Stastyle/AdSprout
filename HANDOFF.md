@@ -13,7 +13,7 @@ build local pi hole app to block ads like it does. turning on and off via the no
 |---|---|
 | App name | AdSprout |
 | Package (applicationId) | `com.touchless.studio.newappa2613e` |
-| Version | 1.0 (build 7) |
+| Version | 1.0 (build 8) |
 | minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
 | Language / UI | Java 8 source level, Android framework Views (no AndroidX, no Kotlin) |
 
@@ -49,7 +49,7 @@ app/src/main/assets/hosts.txt  (2497841 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/DnsVpn.java  (12222 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/MainActivity.java  (13763 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/QuickTile.java  (1150 bytes)
-app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (3925 bytes)
+app/src/main/java/com/touchless/studio/newappa2613e/Rules.java  (3986 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Dialogs.java  (1938 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/EdgeToEdge.java  (1340 bytes)
 app/src/main/java/com/touchless/studio/newappa2613e/kit/Fields.java  (1001 bytes)
@@ -205,6 +205,16 @@ On the phone: import is a later Studio feature; today the project lives in Touch
 | 2026-11-28 13:12:32 | launched | {"text":""} |
 | 2026-11-28 13:12:39 | installed | {"text":"build 7 · com.touchless.studio.newappa2613e"} |
 | 2026-11-28 13:12:39 | launched | {"text":""} |
+| 2026-11-28 13:15:32 | launched | {"text":""} |
+| 2026-11-28 13:15:45 | launched | {"text":""} |
+| 2026-11-28 13:16:20 | launched | {"text":""} |
+| 2026-11-28 13:16:36 | edit | {"path":"app\/src\/main\/java\/com\/touchless\/studio\/newappa2613e\/Rules.java","bytes":3986} |
+| 2026-11-28 13:16:41 | build_ok | {"version_code":8,"sha256":"d2e681837bc6e6809bf2771ffe4b11d676f7bde2e274ef61e4a22070163a3d80","bytes":722328,"millis":557,"steps":{"resources":73,"compile":161,"dex":194,"package":119,"sign":10}} |
+| 2026-11-28 13:16:49 | installed | {"text":"build 8 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:16:49 | launched | {"text":""} |
+| 2026-11-28 13:17:04 | installed | {"text":"build 8 · com.touchless.studio.newappa2613e"} |
+| 2026-11-28 13:17:04 | launched | {"text":""} |
+| 2026-11-28 13:17:12 | launched | {"text":""} |
 
 ## 11. Known bugs and limitations
 
